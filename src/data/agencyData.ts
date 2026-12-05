@@ -13,7 +13,8 @@ export type PageRoute =
   | '/about'
   | '/contact'
   | '/start-project'
-  | '/policy';
+  | '/policy'
+  | '/sitemap';
 
 export type DisciplineId = 'websites' | 'android' | 'python' | 'seo' | 'godot';
 
@@ -139,6 +140,10 @@ export const PAGE_HERO_IMAGES: Record<PageRoute, { src: string; alt: string }> =
   '/policy': {
     src: heroWorkWebp,
     alt: 'Contemporary architectural hall representing transparent weblopk governance and policies',
+  },
+  '/sitemap': {
+    src: heroStartProjectWebp,
+    alt: 'Architectural table mapping out the weblopk software house site structure and routes',
   },
 };
 

@@ -1,45 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
     <loc>https://weblopk.com/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-05T18:30:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://weblopk.com/src/assets/images/hero_studio_colorful_1796478226891.webp</image:loc>
+      <image:title>weblopk Global Software House Studio</image:title>
+      <image:caption>Sunlit weblopk software engineering studio building custom websites, Android apps, Python automation tools, technical SEO, and Godot games.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://weblopk.com/services</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-05T18:30:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://weblopk.com/src/assets/images/hero_services_engineering_1796489415019.webp</image:loc>
+      <image:title>weblopk Engineering Services &amp; Capabilities</image:title>
+      <image:caption>Five in-house software disciplines: Websites, Native Android Apps, Python Automation, Technical SEO, and Godot Games.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://weblopk.com/work</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-05T18:30:00Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://weblopk.com/src/assets/images/hero_work_showcase_1796489415442.webp</image:loc>
+      <image:title>weblopk Work Showcase</image:title>
+      <image:caption>Engineering showcase and project inquiry gateway for weblopk global software house.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://weblopk.com/about</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-05T18:30:00Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://weblopk.com/src/assets/images/hero_about_worldwide_1796489415242.webp</image:loc>
+      <image:title>About weblopk Global Engineering Studio</image:title>
+      <image:caption>Distributed software engineering teams serving clients across Americas, Europe, MENA, and APAC timezones.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://weblopk.com/contact</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-05T18:30:00Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://weblopk.com/src/assets/images/hero_contact_developer_1796489416120.webp</image:loc>
+      <image:title>Contact a Developer at weblopk</image:title>
+      <image:caption>Direct technical inquiry desk connecting visitors straight to senior software engineers.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://weblopk.com/start-project</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-05T18:30:00Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://weblopk.com/src/assets/images/hero_start_project_1796489416677.webp</image:loc>
+      <image:title>Start a Software Project with weblopk</image:title>
+      <image:caption>Interactive project intake builder for websites, Android applications, Python tools, Technical SEO, and Godot games.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://weblopk.com/policy</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-05T18:30:00Z</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://weblopk.com/src/assets/images/hero_work_showcase_1796489415442.webp</image:loc>
+      <image:title>weblopk Website Policies</image:title>
+      <image:caption>Privacy policy, client intellectual property terms, browser caching disclosure, and security reporting guidelines.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://weblopk.com/sitemap</loc>
+    <lastmod>2026-12-05T18:30:00Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://weblopk.com/src/assets/images/hero_start_project_1796489416677.webp</image:loc>
+      <image:title>weblopk Interactive Sitemap Mind Map</image:title>
+      <image:caption>Visual mind-map navigation tree showing all pages, engineering services, policies, and crawler endpoints.</image:caption>
+    </image:image>
   </url>
 </urlset>

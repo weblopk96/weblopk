@@ -71,11 +71,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   Start a Project
                 </FluidLink>
               </li>
-              <li>
-                <FluidLink darkSurface href="/policy" onClick={() => onNavigate('/policy')}>
-                  Website Policies
-                </FluidLink>
-              </li>
             </ul>
           </div>
 
@@ -162,6 +157,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               className="text-slate-300 underline underline-offset-4 hover:text-white transition-colors cursor-pointer"
             >
               Website Policies
+            </button>
+            <span aria-hidden="true" className="text-slate-700">·</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('/sitemap')}
+              className="text-slate-300 underline underline-offset-4 hover:text-white transition-colors cursor-pointer"
+            >
+              Sitemap
             </button>
             <span aria-hidden="true" className="text-slate-700">·</span>
             <p>Web Engineering · Android · Python Automation · Technical SEO · Godot Games</p>

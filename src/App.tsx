@@ -18,6 +18,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { StartProjectPage } from './pages/StartProjectPage';
 import { PolicyPage } from './pages/PolicyPage';
+import { SitemapPage } from './pages/SitemapPage';
 
 const VALID_ROUTES: PageRoute[] = [
   '/',
@@ -27,6 +28,7 @@ const VALID_ROUTES: PageRoute[] = [
   '/contact',
   '/start-project',
   '/policy',
+  '/sitemap',
 ];
 
 function resolveRoute(pathname: string): PageRoute {
@@ -98,6 +100,7 @@ export default function App() {
               />
             )}
             {route === '/policy' && <PolicyPage onNavigate={(r) => navigate(r)} />}
+            {route === '/sitemap' && <SitemapPage onNavigate={navigate} />}
           </PageTransition>
         </main>
 

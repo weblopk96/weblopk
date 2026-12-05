@@ -36,6 +36,7 @@ interface FormErrors {
   projectTitle?: string;
   name?: string;
   email?: string;
+  phone?: string;
   summary?: string;
 }
 
@@ -96,6 +97,10 @@ export const StartProjectPage: React.FC<StartProjectPageProps> = ({
     if (!emailPattern.test(email.trim())) {
       nextErrors.email = 'Enter a valid work email address.';
     }
+    const phoneDigits = phone.replace(/[^\d]/g, '');
+    if (phoneDigits.length < 7) {
+      nextErrors.phone = 'Enter a valid phone or WhatsApp number (at least 7 digits).';
+    }
     if (summary.trim().length < 15) {
       nextErrors.summary = 'Provide at least 15 characters describing your project requirements.';
     }
@@ -138,7 +143,7 @@ export const StartProjectPage: React.FC<StartProjectPageProps> = ({
           projectTitle: projectTitle.trim(),
           name: name.trim(),
           email: email.trim(),
-          phone: phone.trim() || 'Not provided',
+          phone: phone.trim(),
           companyRegion: companyRegion.trim() || 'Not provided',
           disciplines: selectedLabels.join(', '),
           budget,
@@ -151,6 +156,7 @@ export const StartProjectPage: React.FC<StartProjectPageProps> = ({
         const submittedProject = projectTitle.trim();
         const submittedName = name.trim();
         const submittedEmail = email.trim();
+        const submittedPhone = phone.trim();
         const submittedBudget = budget;
         const submittedTimeline = timeline;
         const submittedDisciplines = selectedLabels.join(' · ');
@@ -174,6 +180,7 @@ export const StartProjectPage: React.FC<StartProjectPageProps> = ({
             { label: 'Budget', value: submittedBudget },
             { label: 'Schedule', value: submittedTimeline },
             { label: 'Reply Email', value: submittedEmail },
+            { label: 'Phone / WhatsApp', value: submittedPhone },
           ],
         });
       } else {
@@ -435,17 +442,28 @@ export const StartProjectPage: React.FC<StartProjectPageProps> = ({
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div>
                       <label htmlFor="proj-phone" className="block text-xs font-semibold text-[#0F172A]">
-                        Phone / WhatsApp (Optional)
+                        Phone / WhatsApp Number *
                       </label>
                       <input
                         id="proj-phone"
                         name="phone"
                         type="tel"
+                        required
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
+                        onChange={(e) => {
+                          setPhone(e.target.value);
+                          if (errors.phone) setErrors((p) => ({ ...p, phone: undefined }));
+                        }}
                         placeholder="+1 555 014 8920"
+                        aria-invalid={Boolean(errors.phone)}
                         className="mt-2 w-full rounded-lg border border-slate-300 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
                       />
+                      {errors.phone && (
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-700 font-medium">
+                          <AlertCircle size={13} aria-hidden="true" />
+                          <span>{errors.phone}</span>
+                        </p>
+                      )}
                     </div>
 
                     <div>

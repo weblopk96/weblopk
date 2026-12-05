@@ -17,6 +17,7 @@ const SITE_RESOURCE_URLS = [
   '/contact',
   '/start-project',
   '/policy',
+  '/sitemap',
   '/sitemap.xml',
   '/robots.txt',
 ];
@@ -84,7 +85,7 @@ export const PreloaderScreen: React.FC<PreloaderScreenProps> = ({ onComplete }) 
     const warmBrowserCache = (async () => {
       try {
         if (typeof window !== 'undefined' && 'caches' in window) {
-          const cache = await window.caches.open('weblopk-site-v3');
+          const cache = await window.caches.open('weblopk-site-v4');
           const urlsToCache = [...ALL_PRELOAD_IMAGES, ...SITE_RESOURCE_URLS];
           await Promise.allSettled(
             urlsToCache.map(async (url) => {

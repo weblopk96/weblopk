@@ -54,6 +54,12 @@ const ROUTE_META: Record<PageRoute, RouteMeta> = {
       'Read weblopk privacy policy, client intellectual property terms, browser caching notice, and security disclosure policy.',
     breadcrumbName: 'Website Policies',
   },
+  '/sitemap': {
+    title: 'Sitemap Mind Map — Full Website Navigation Tree | weblopk',
+    description:
+      'Explore the complete weblopk website hierarchy as an interactive mind map covering services, work, about, contact, project intake, and policies.',
+    breadcrumbName: 'Sitemap',
+  },
 };
 
 function upsertMeta(attrName: 'name' | 'property', attrValue: string, content: string) {

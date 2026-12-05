@@ -1,4 +1,4 @@
-const CACHE_NAME = 'weblopk-site-v3';
+const CACHE_NAME = 'weblopk-site-v4';
 const CORE_SHELL_URLS = [
   '/',
   '/services',
@@ -7,6 +7,7 @@ const CORE_SHELL_URLS = [
   '/contact',
   '/start-project',
   '/policy',
+  '/sitemap',
   '/robots.txt',
   '/sitemap.xml',
 ];
