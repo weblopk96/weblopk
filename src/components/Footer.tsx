@@ -1,5 +1,5 @@
 import React from 'react';
-import { PageRoute, DisciplineId } from '../data/agencyData';
+import { PageRoute, DisciplineId, CONTACT_EMAIL } from '../data/agencyData';
 import { FluidLink } from './FluidLink';
 import { LiquidButton } from './LiquidButton';
 
@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </p>
             </div>
             <div>
-              <LiquidButton variant="light" onClick={() => onNavigate('/contact')}>
+              <LiquidButton variant="light" onClick={() => onNavigate('/start-project')}>
                 Start a Project
               </LiquidButton>
             </div>
@@ -60,6 +60,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <FluidLink darkSurface href="/contact" onClick={() => onNavigate('/contact')}>
                   Contact
+                </FluidLink>
+              </li>
+              <li>
+                <FluidLink
+                  darkSurface
+                  href="/start-project"
+                  onClick={() => onNavigate('/start-project')}
+                >
+                  Start a Project
+                </FluidLink>
+              </li>
+              <li>
+                <FluidLink darkSurface href="/policy" onClick={() => onNavigate('/policy')}>
+                  Website Policies
                 </FluidLink>
               </li>
             </ul>
@@ -123,7 +137,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               Global Desk
             </h2>
             <div className="space-y-2 text-sm text-slate-400">
-              <p className="text-sky-300 font-medium">hello@weblopk.com</p>
+              <p>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="text-sky-300 font-medium hover:text-sky-200 transition-colors break-all"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+              </p>
               <p>Americas · Europe · MENA · APAC</p>
               <p className="pt-2 text-xs text-slate-500">
                 Remote-first engineering studio serving clients in 32 countries.
@@ -134,7 +155,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         <div className="mt-16 flex flex-col gap-4 border-t border-slate-800 pt-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} weblopk Software House. All rights reserved.</p>
-          <p>Web Engineering · Android · Python Automation · Technical SEO · Godot Games</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => onNavigate('/policy')}
+              className="text-slate-300 underline underline-offset-4 hover:text-white transition-colors cursor-pointer"
+            >
+              Website Policies
+            </button>
+            <span aria-hidden="true" className="text-slate-700">·</span>
+            <p>Web Engineering · Android · Python Automation · Technical SEO · Godot Games</p>
+          </div>
         </div>
       </div>
     </footer>

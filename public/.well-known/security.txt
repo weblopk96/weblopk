@@ -1,0 +1,6 @@
+Contact: mailto:weblopk96@gmail.com
+Contact: https://weblopk.com/contact
+Expires: 2096-12-05T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://weblopk.com/.well-known/security.txt
+Policy: https://weblopk.com/policy

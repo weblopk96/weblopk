@@ -1,4 +1,19 @@
-export type PageRoute = '/' | '/services' | '/work' | '/about' | '/contact';
+import loadingBgWebp from '../assets/images/loading_bg_colorful_1796489414313.webp';
+import heroStudioWebp from '../assets/images/hero_studio_colorful_1796478226891.webp';
+import heroServicesWebp from '../assets/images/hero_services_engineering_1796489415019.webp';
+import heroWorkWebp from '../assets/images/hero_work_showcase_1796489415442.webp';
+import heroAboutWebp from '../assets/images/hero_about_worldwide_1796489415242.webp';
+import heroContactWebp from '../assets/images/hero_contact_developer_1796489416120.webp';
+import heroStartProjectWebp from '../assets/images/hero_start_project_1796489416677.webp';
+
+export type PageRoute =
+  | '/'
+  | '/services'
+  | '/work'
+  | '/about'
+  | '/contact'
+  | '/start-project'
+  | '/policy';
 
 export type DisciplineId = 'websites' | 'android' | 'python' | 'seo' | 'godot';
 
@@ -79,25 +94,6 @@ export interface ServiceDiscipline {
   startingOutcome: string;
 }
 
-export interface CaseStudy {
-  id: string;
-  title: string;
-  client: string;
-  region: string;
-  year: string;
-  discipline: DisciplineId;
-  disciplineLabel: string;
-  metric: string;
-  metricContext: string;
-  summary: string;
-  challenge: string;
-  solution: string;
-  stack: string[];
-  image?: string;
-  imageAlt?: string;
-  diagramType?: 'seo' | 'godot';
-}
-
 export interface GlobalRegion {
   id: string;
   region: string;
@@ -107,19 +103,54 @@ export interface GlobalRegion {
   focus: string;
 }
 
-export interface Testimonial {
-  quote: string;
-  author: string;
-  role: string;
-  organization: string;
-  region: string;
-  outcome: string;
-}
+export const CONTACT_EMAIL = 'weblopk96@gmail.com';
+export const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xoewqvro';
 
-export const HERO_IMAGE = {
-  src: '/src/assets/images/hero_studio_colorful_1796478226891.jpg',
-  alt: 'Vibrant sunlit weblopk software engineering studio with dual monitors, walnut desks, and indoor plants',
+export const LOADING_IMAGE = {
+  src: loadingBgWebp,
+  alt: 'Architectural glass atrium inside the weblopk global software studio at twilight',
 };
+
+export const PAGE_HERO_IMAGES: Record<PageRoute, { src: string; alt: string }> = {
+  '/': {
+    src: heroStudioWebp,
+    alt: 'Sunlit weblopk software engineering studio with dual monitors, walnut desks, and indoor plants',
+  },
+  '/services': {
+    src: heroServicesWebp,
+    alt: 'Multi-disciplinary engineering lab with curved code monitors and Android test devices',
+  },
+  '/work': {
+    src: heroWorkWebp,
+    alt: 'Contemporary architectural exhibition hall with diffused skylights and studio lighting',
+  },
+  '/about': {
+    src: heroAboutWebp,
+    alt: 'Sunlit global collaboration lounge overlooking a city skyline with lush indoor plants',
+  },
+  '/contact': {
+    src: heroContactWebp,
+    alt: 'Senior software developer workstation with laptop, mechanical keyboard, and sunlit window',
+  },
+  '/start-project': {
+    src: heroStartProjectWebp,
+    alt: 'Product architecture table with wireframes, digital tablets, and colorful planning blocks',
+  },
+  '/policy': {
+    src: heroWorkWebp,
+    alt: 'Contemporary architectural hall representing transparent weblopk governance and policies',
+  },
+};
+
+export const ALL_PRELOAD_IMAGES: string[] = [
+  LOADING_IMAGE.src,
+  PAGE_HERO_IMAGES['/'].src,
+  PAGE_HERO_IMAGES['/services'].src,
+  PAGE_HERO_IMAGES['/work'].src,
+  PAGE_HERO_IMAGES['/about'].src,
+  PAGE_HERO_IMAGES['/contact'].src,
+  PAGE_HERO_IMAGES['/start-project'].src,
+];
 
 export const SERVICES: ServiceDiscipline[] = [
   {
@@ -214,8 +245,6 @@ export const SERVICES: ServiceDiscipline[] = [
   },
 ];
 
-export const CASE_STUDIES: CaseStudy[] = [];
-
 export const GLOBAL_REGIONS: GlobalRegion[] = [
   {
     id: 'americas',
@@ -248,35 +277,5 @@ export const GLOBAL_REGIONS: GlobalRegion[] = [
     utcWindow: 'UTC+8 to UTC+10',
     clientsServed: '19 active deployments',
     focus: 'Godot 2D/3D titles, low-latency web tools, data scraping pipelines',
-  },
-];
-
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    quote:
-      'Before working with weblopk, our treasury dashboard stalled on large quarterly exports. Their engineers re-architected the frontend and API layer in nine weeks, cutting ledger load times under one second.',
-    author: 'Hannah Lindqvist',
-    role: 'VP of Product Engineering',
-    organization: 'NordVault Financial',
-    region: 'London, UK',
-    outcome: '6.2s to 0.78s median render',
-  },
-  {
-    quote:
-      'Our fleet drivers in northern Ontario used to lose delivery manifests inside concrete depots. The native Kotlin app weblopk shipped syncs reliably offline and reduced support tickets by 74%.',
-    author: 'Marcus Vance',
-    role: 'Director of Operations',
-    organization: 'Kestrel Logistics Group',
-    region: 'Toronto, Canada',
-    outcome: '74% drop in field support tickets',
-  },
-  {
-    quote:
-      'Instead of hiring three additional data clerks for customs reconciliation, weblopk delivered a documented Python pipeline that processes 4,500 carrier invoices automatically every week.',
-    author: 'Bram Van Der Berg',
-    role: 'Head of Supply Chain Systems',
-    organization: 'Meridian Maritime',
-    region: 'Rotterdam, Netherlands',
-    outcome: '42 hours saved every week',
   },
 ];

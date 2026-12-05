@@ -1,100 +1,62 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import {
-  CaseStudy,
-  DISCIPLINE_COLORS,
   DisciplineId,
-  HERO_IMAGE,
+  PAGE_HERO_IMAGES,
   PageRoute,
-  SERVICES,
 } from '../data/agencyData';
+import { PageHero } from '../components/PageHero';
+import { TrustBadgesStrip } from '../components/TrustBadgesStrip';
+import { CapabilitiesLoop3D } from '../components/CapabilitiesLoop3D';
 import { LiquidButton } from '../components/LiquidButton';
 import { FluidLink } from '../components/FluidLink';
-import { ResilientImage } from '../components/ResilientImage';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute, discipline?: DisciplineId) => void;
-  onSelectStudy: (study: CaseStudy) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
+  const hero = PAGE_HERO_IMAGES['/'];
 
   return (
     <div>
-      {/* Hero Section with subtle colorful atmospheric backdrop */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-0 h-[480px] w-[620px] rounded-full bg-gradient-to-br from-blue-100/70 via-violet-100/60 to-rose-100/60 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-40 -left-24 h-[360px] w-[420px] rounded-full bg-gradient-to-tr from-emerald-100/60 via-sky-100/50 to-amber-100/50 blur-3xl"
-        />
+      {/* Full-Bleed Hero Section with Background Image */}
+      <PageHero
+        imageSrc={hero.src}
+        imageAlt={hero.alt}
+        kicker="Global Software House · Distributed Engineering Worldwide"
+        kickerClassName="text-sky-300"
+        minHeightClass="min-h-[540px] md:min-h-[620px]"
+        title={
+          <>
+            We build{' '}
+            <span className="bg-gradient-to-r from-sky-300 via-emerald-300 to-amber-300 bg-clip-text text-transparent">
+              websites, Android apps, Python automation, SEO,
+            </span>{' '}
+            and Godot games.
+          </>
+        }
+        subtitle="weblopk partners with startups, mid-market operators, and enterprise teams across 32 countries to ship durable software—from high-speed web platforms to automated pipelines and cross-platform games."
+      >
+        <LiquidButton variant="light" onClick={() => onNavigate('/start-project')}>
+          Start a Project
+        </LiquidButton>
+        <FluidLink
+          darkSurface
+          href="/contact"
+          onClick={() => onNavigate('/contact')}
+          className="text-sm font-medium"
+        >
+          Contact a Developer
+        </FluidLink>
+      </PageHero>
 
-        <div className="relative mx-auto max-w-[1360px] px-6 pt-12 pb-16 md:px-10 md:pt-16 md:pb-20">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 items-stretch">
-            {/* Left Column: Value Proposition */}
-            <div className="lg:col-span-6 flex flex-col justify-between py-2">
-              <div>
-                <p className="text-xs font-semibold tracking-wide text-blue-700">
-                  Global Software House · Distributed Engineering Worldwide
-                </p>
-                <h1 className="mt-5 font-display text-[clamp(2.35rem,4.2vw,3.9rem)] font-bold leading-[1.06] tracking-tight text-[#0F172A]">
-                  We build{' '}
-                  <span className="bg-gradient-to-r from-blue-600 via-violet-600 to-rose-600 bg-clip-text text-transparent">
-                    websites, Android apps, Python automation, SEO,
-                  </span>{' '}
-                  and Godot games.
-                </h1>
-                <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg">
-                  weblopk partners with startups, mid-market operators, and enterprise teams across 32
-                  countries to ship durable software—from high-speed web platforms to automated
-                  pipelines and cross-platform games.
-                </p>
-              </div>
+      {/* Trust Badges Strip Immediately After Hero */}
+      <TrustBadgesStrip />
 
-              <div className="mt-10 flex flex-wrap items-center gap-6">
-                <LiquidButton variant="solid" onClick={() => onNavigate('/contact')}>
-                  Start a Project
-                </LiquidButton>
-                <FluidLink
-                  href="/work"
-                  onClick={() => onNavigate('/work')}
-                  className="text-sm font-medium"
-                >
-                  Explore Selected Work
-                </FluidLink>
-              </div>
-            </div>
-
-            {/* Right Column: Colorful Studio Photography */}
-            <div className="lg:col-span-6">
-              <div className="group relative h-full min-h-[300px] lg:min-h-[460px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900 shadow-sm">
-                <ResilientImage
-                  src={HERO_IMAGE.src}
-                  alt={HERO_IMAGE.alt}
-                  fallbackLabel="weblopk Global Studio"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"
-                />
-                <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                  <p className="text-xs font-medium text-sky-300">
-                    Engineering Desk · Americas, Europe, MENA &amp; Asia-Pacific
-                  </p>
-                  <p className="mt-1 font-display text-lg font-semibold tracking-tight">
-                    Five specialized practices under one roof.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Full-Width 4-Column Quantitative Proof Strip */}
-          <div className="mt-14 grid grid-cols-2 gap-6 border-y border-slate-200 py-8 lg:grid-cols-4">
+      {/* Full-Width 4-Column Quantitative Proof Strip */}
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-[1360px] px-6 py-10 md:px-10">
+          <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
             <div>
               <p className="font-display text-3xl font-bold tracking-tight text-blue-700 tabular-nums md:text-4xl">
                 143+
@@ -123,8 +85,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Capabilities Asymmetric Grid */}
-      <section className="mx-auto max-w-[1360px] px-6 py-16 md:px-10 md:py-20">
+      {/* 3D Orbital Coverflow Capabilities Section */}
+      <section className="mx-auto max-w-[1360px] px-6 py-16 md:px-10 md:py-20 overflow-hidden">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-semibold text-violet-700">Core Engineering Practices</p>
@@ -141,48 +103,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </FluidLink>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-6">
-          {SERVICES.map((service, idx) => {
-            const spanClass = idx < 2 ? 'md:col-span-3' : 'md:col-span-2';
-            const palette = DISCIPLINE_COLORS[service.id];
-            return (
-              <button
-                key={service.id}
-                type="button"
-                onClick={() => onNavigate('/services', service.id)}
-                className={`group relative overflow-hidden flex flex-col justify-between text-left rounded-xl border border-slate-200 bg-white p-7 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 ${palette.hoverBorderClass} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${spanClass}`}
-              >
-                <div
-                  aria-hidden="true"
-                  className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${palette.gradientBarClass} opacity-80 transition-opacity group-hover:opacity-100`}
-                />
-                <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className={`font-mono font-medium tabular-nums ${palette.textClass}`}>
-                      {service.index}.
-                    </span>
-                    <ArrowUpRight
-                      size={16}
-                      className="text-slate-400 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F172A]"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <h3 className="mt-5 font-display text-xl font-bold tracking-tight text-[#0F172A]">
-                    {service.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600">{service.summary}</p>
-                </div>
-
-                <div className="mt-8 border-t border-slate-100 pt-4 flex items-center justify-between gap-4 text-xs text-slate-500">
-                  <span className="truncate">{service.stack.slice(0, 3).join(' · ')}</span>
-                  <span className={`shrink-0 font-semibold tabular-nums ${palette.textClass}`}>
-                    {service.timeline}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <CapabilitiesLoop3D onNavigate={onNavigate} />
       </section>
 
       {/* Work Showcase (Empty State) */}
@@ -195,8 +116,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 No projects published yet.
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Our work gallery is intentionally kept empty. Contact us directly to discuss
-                custom builds across web, Android, Python, SEO, or Godot.
+                Our work gallery is intentionally kept empty. Submit a project brief or message a
+                developer directly to discuss custom builds.
               </p>
             </div>
             <div className="shrink-0">
@@ -227,8 +148,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </p>
             </div>
             <div className="lg:col-span-4 flex lg:justify-end">
-              <LiquidButton variant="light" onClick={() => onNavigate('/contact')}>
-                Schedule Discovery Call
+              <LiquidButton variant="light" onClick={() => onNavigate('/start-project')}>
+                Start a Project
               </LiquidButton>
             </div>
           </div>

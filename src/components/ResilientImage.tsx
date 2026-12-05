@@ -34,6 +34,9 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
+      loading="eager"
+      decoding="sync"
+      fetchPriority="high"
       onError={() => setFailed(true)}
       className={className}
     />

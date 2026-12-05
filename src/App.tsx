@@ -5,18 +5,29 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { MotionConfig } from 'motion/react';
-import { CaseStudy, DisciplineId, PageRoute } from './data/agencyData';
+import { DisciplineId, PageRoute } from './data/agencyData';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PageTransition } from './components/PageTransition';
-import { CaseStudyDrawer } from './components/CaseStudyDrawer';
+import { PreloaderScreen } from './components/PreloaderScreen';
+import { SeoHead } from './components/SeoHead';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { WorkPage } from './pages/WorkPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
+import { StartProjectPage } from './pages/StartProjectPage';
+import { PolicyPage } from './pages/PolicyPage';
 
-const VALID_ROUTES: PageRoute[] = ['/', '/services', '/work', '/about', '/contact'];
+const VALID_ROUTES: PageRoute[] = [
+  '/',
+  '/services',
+  '/work',
+  '/about',
+  '/contact',
+  '/start-project',
+  '/policy',
+];
 
 function resolveRoute(pathname: string): PageRoute {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -24,13 +35,12 @@ function resolveRoute(pathname: string): PageRoute {
 }
 
 export default function App() {
+  const [preloaderDone, setPreloaderDone] = useState(false);
   const [route, setRoute] = useState<PageRoute>(() =>
     typeof window !== 'undefined' ? resolveRoute(window.location.pathname) : '/'
   );
   const [activeDiscipline, setActiveDiscipline] = useState<DisciplineId>('websites');
-  const [workFilter, setWorkFilter] = useState<DisciplineId | 'all'>('all');
-  const [contactDiscipline, setContactDiscipline] = useState<DisciplineId | undefined>(undefined);
-  const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
+  const [projectDiscipline, setProjectDiscipline] = useState<DisciplineId | undefined>(undefined);
 
   useEffect(() => {
     const onPopState = () => {
@@ -44,13 +54,9 @@ export default function App() {
     if (discipline) {
       if (nextRoute === '/services') {
         setActiveDiscipline(discipline);
-      } else if (nextRoute === '/work') {
-        setWorkFilter(discipline);
-      } else if (nextRoute === '/contact') {
-        setContactDiscipline(discipline);
+      } else if (nextRoute === '/start-project') {
+        setProjectDiscipline(discipline);
       }
-    } else if (nextRoute === '/work') {
-      setWorkFilter('all');
     }
 
     if (typeof window !== 'undefined' && window.location.pathname !== nextRoute) {
@@ -64,13 +70,17 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+        <SeoHead route={route} />
+
+        {!preloaderDone && (
+          <PreloaderScreen onComplete={() => setPreloaderDone(true)} />
+        )}
+
         <Navbar currentRoute={route} onNavigate={(r) => navigate(r)} />
 
         <main className="flex-1">
           <PageTransition routeKey={route}>
-            {route === '/' && (
-              <HomePage onNavigate={navigate} onSelectStudy={setSelectedStudy} />
-            )}
+            {route === '/' && <HomePage onNavigate={navigate} />}
             {route === '/services' && (
               <ServicesPage
                 activeDiscipline={activeDiscipline}
@@ -78,28 +88,20 @@ export default function App() {
                 onNavigate={navigate}
               />
             )}
-            {route === '/work' && (
-              <WorkPage
-                key={workFilter}
-                initialFilter={workFilter}
-                onSelectStudy={setSelectedStudy}
-                onNavigate={navigate}
+            {route === '/work' && <WorkPage onNavigate={navigate} />}
+            {route === '/about' && <AboutPage onNavigate={(r) => navigate(r)} />}
+            {route === '/contact' && <ContactPage onNavigate={(r) => navigate(r)} />}
+            {route === '/start-project' && (
+              <StartProjectPage
+                preselectedDiscipline={projectDiscipline}
+                onNavigate={(r) => navigate(r)}
               />
             )}
-            {route === '/about' && <AboutPage onNavigate={(r) => navigate(r)} />}
-            {route === '/contact' && (
-              <ContactPage preselectedDiscipline={contactDiscipline} />
-            )}
+            {route === '/policy' && <PolicyPage onNavigate={(r) => navigate(r)} />}
           </PageTransition>
         </main>
 
         <Footer onNavigate={navigate} />
-
-        <CaseStudyDrawer
-          study={selectedStudy}
-          onClose={() => setSelectedStudy(null)}
-          onStartSimilar={(discipline) => navigate('/contact', discipline)}
-        />
       </div>
     </MotionConfig>
   );

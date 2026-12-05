@@ -38,11 +38,29 @@
   animation: liquidWaveSlide 3.4s linear infinite;
 }
 
+@keyframes trustMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.trust-marquee-track {
+  animation: trustMarquee 28s linear infinite;
+}
+
+.trust-marquee-group:hover .trust-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .liquid-wave-track {
+  .liquid-wave-track,
+  .trust-marquee-track {
     animation: none;
   }
 }

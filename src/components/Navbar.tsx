@@ -27,7 +27,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <header className="sticky top-0 z-40 w-full bg-white/92 backdrop-blur-md border-b border-slate-200">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-8 px-6 py-3.5 md:px-10">
         {/* Zone 1: Single text element wordmark */}
         <a
@@ -55,12 +55,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
           ))}
         </nav>
 
-        {/* Zone 3: 1 primary liquid action button (desktop) + mobile menu toggle */}
+        {/* Zone 3: 1 primary liquid action button -> /start-project */}
         <div className="flex items-center gap-3 shrink-0">
           <div className="hidden md:block">
             <LiquidButton
               variant="dark"
-              onClick={() => handleNav('/contact')}
+              onClick={() => handleNav('/start-project')}
               className="px-5 py-2.5 text-xs"
             >
               Start a Project
@@ -111,7 +111,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
               <div className="pt-4 border-t border-slate-200">
                 <LiquidButton
                   variant="solid"
-                  onClick={() => handleNav('/contact')}
+                  onClick={() => handleNav('/start-project')}
                   className="w-full"
                 >
                   Start a Project
