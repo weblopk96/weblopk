@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ALL_PRELOAD_IMAGES, LOADING_IMAGE } from '../data/agencyData';
+import { fetchAndPreloadBackendData } from '../lib/preloadedData';
+import { sanitizeHttpUrl } from '../lib/firebase';
 
 interface PreloaderScreenProps {
   onComplete: () => void;
 }
 
-// Keep decoded HTMLImageElement references alive in memory so route changes render with zero decode lag
 const RETAINED_DECODED_IMAGES = new Map<string, HTMLImageElement>();
 
 const SITE_RESOURCE_URLS = [
@@ -25,10 +26,11 @@ const SITE_RESOURCE_URLS = [
 export const PreloaderScreen: React.FC<PreloaderScreenProps> = ({ onComplete }) => {
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(true);
+  const [statusText, setStatusText] = useState('Loading site pages & assets');
 
   useEffect(() => {
     let cancelled = false;
-    const totalAssets = ALL_PRELOAD_IMAGES.length + 2; // +1 fonts +1 site cache warm
+    let totalAssets = ALL_PRELOAD_IMAGES.length + 3; // +1 fonts, +1 site cache warm, +1 backend sync
     let loadedCount = 0;
 
     const updateTargetProgress = () => {
@@ -81,6 +83,37 @@ export const PreloaderScreen: React.FC<PreloaderScreenProps> = ({ onComplete }) 
             updateTargetProgress();
           });
 
+    // Load backend information (projects and custom disciplines, strictly excluding admin credentials)
+    const preloadBackend = (async () => {
+      try {
+        if (!cancelled) {
+          setStatusText('Syncing published projects & engineering disciplines...');
+        }
+        const backendData = await fetchAndPreloadBackendData((msg) => {
+          if (!cancelled) setStatusText(msg);
+        });
+
+        const projectImages = backendData.projects
+          .map((p) => sanitizeHttpUrl(p.imageUrl))
+          .filter((url): url is string => Boolean(url));
+
+        // Add project images to the loading asset tally
+        if (projectImages.length > 0) {
+          totalAssets += projectImages.length;
+          await Promise.allSettled(
+            projectImages.map(async (url) => {
+              await preloadImage(url);
+            })
+          );
+        }
+      } catch {
+        // Fall back gracefully
+      } finally {
+        loadedCount += 1;
+        updateTargetProgress();
+      }
+    })();
+
     // Warm browser CacheStorage + Service Worker cache for all site pages and assets
     const warmBrowserCache = (async () => {
       try {
@@ -117,7 +150,7 @@ export const PreloaderScreen: React.FC<PreloaderScreenProps> = ({ onComplete }) 
       }
     })();
 
-    const minDisplayDelay = new Promise<void>((resolve) => setTimeout(resolve, 260));
+    const minDisplayDelay = new Promise<void>((resolve) => setTimeout(resolve, 280));
     const maxSafetyTimeout = setTimeout(() => {
       if (!cancelled) {
         setProgress(100);
@@ -126,25 +159,29 @@ export const PreloaderScreen: React.FC<PreloaderScreenProps> = ({ onComplete }) 
             setVisible(false);
             onComplete();
           }
-        }, 200);
+        }, 180);
       }
-    }, 2000);
+    }, 2400);
 
     Promise.all([
       Promise.all(ALL_PRELOAD_IMAGES.map(preloadImage)),
       preloadFonts,
+      preloadBackend,
       warmBrowserCache,
       minDisplayDelay,
     ]).then(() => {
       clearTimeout(maxSafetyTimeout);
       if (cancelled) return;
       setProgress(100);
+      if (!cancelled) {
+        setStatusText('Resources loaded');
+      }
       setTimeout(() => {
         if (!cancelled) {
           setVisible(false);
           onComplete();
         }
-      }, 220);
+      }, 200);
     });
 
     return () => {
@@ -179,7 +216,7 @@ export const PreloaderScreen: React.FC<PreloaderScreenProps> = ({ onComplete }) 
           {/* Contrast Scrim */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/65 to-slate-950/90"
+            className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/70 to-slate-950/90"
           />
 
           {/* Top Bar */}
@@ -199,12 +236,12 @@ export const PreloaderScreen: React.FC<PreloaderScreenProps> = ({ onComplete }) 
             </h1>
           </div>
 
-          {/* Bottom 80% Width Loading Bar */}
+          {/* Bottom Loading Progress Container */}
           <div className="relative z-10 w-full pb-12">
             <div className="mx-auto w-[80%] space-y-3">
               <div className="flex items-center justify-between text-xs font-medium text-slate-200">
-                <span>Loading site pages &amp; assets</span>
-                <span className="font-mono font-semibold tabular-nums text-white">
+                <span className="truncate pr-3 text-slate-300">{statusText}</span>
+                <span className="shrink-0 font-mono font-semibold tabular-nums text-white">
                   {progress}%
                 </span>
               </div>

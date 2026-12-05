@@ -60,6 +60,11 @@ const ROUTE_META: Record<PageRoute, RouteMeta> = {
       'Explore the complete weblopk website hierarchy as an interactive mind map covering services, work, about, contact, project intake, and policies.',
     breadcrumbName: 'Sitemap',
   },
+  '/admin': {
+    title: 'Admin Console | weblopk',
+    description: 'Studio administration console for managing published portfolio projects.',
+    breadcrumbName: 'Admin',
+  },
 };
 
 function upsertMeta(attrName: 'name' | 'property', attrValue: string, content: string) {
@@ -82,6 +87,13 @@ export const SeoHead: React.FC<SeoHeadProps> = ({ route }) => {
 
     document.title = meta.title;
 
+    upsertMeta(
+      'name',
+      'robots',
+      route === '/admin'
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    );
     upsertMeta('name', 'description', meta.description);
     upsertMeta('property', 'og:title', meta.title);
     upsertMeta('property', 'og:description', meta.description);

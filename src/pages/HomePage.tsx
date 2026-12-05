@@ -1,21 +1,96 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import {
+  OperationType,
+  db,
+  handleFirestoreError,
+} from '../lib/firebase';
+import {
+  CustomDiscipline,
   DisciplineId,
   PAGE_HERO_IMAGES,
   PageRoute,
+  PublishedProject,
 } from '../data/agencyData';
+import {
+  getCachedDisciplines,
+  getCachedProjects,
+  setCachedDisciplines,
+  setCachedProjects,
+} from '../lib/preloadedData';
 import { PageHero } from '../components/PageHero';
 import { TrustBadgesStrip } from '../components/TrustBadgesStrip';
 import { CapabilitiesLoop3D } from '../components/CapabilitiesLoop3D';
 import { LiquidButton } from '../components/LiquidButton';
 import { FluidLink } from '../components/FluidLink';
+import { ProjectCard } from '../components/ProjectCard';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute, discipline?: DisciplineId) => void;
+  onOpenProject: (projectId: string) => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
+export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenProject }) => {
   const hero = PAGE_HERO_IMAGES['/'];
+  const [recentProjects, setRecentProjects] = useState<PublishedProject[]>(() =>
+    getCachedProjects().slice(0, 3)
+  );
+  const [customDisciplines, setCustomDisciplines] = useState<CustomDiscipline[]>(() =>
+    getCachedDisciplines()
+  );
+  const [fatalError, setFatalError] = useState<Error | null>(null);
+
+  if (fatalError) {
+    throw fatalError;
+  }
+
+  useEffect(() => {
+    let active = true;
+    const loadRecent = async () => {
+      try {
+        const projectsQuery = query(
+          collection(db, 'projects'),
+          orderBy('createdAt', 'desc'),
+          limit(3)
+        );
+        const disciplinesQuery = query(
+          collection(db, 'disciplines'),
+          orderBy('createdAt', 'asc'),
+          limit(50)
+        );
+        const [projSnap, discSnap] = await Promise.all([
+          getDocs(projectsQuery),
+          getDocs(disciplinesQuery),
+        ]);
+        if (!active) return;
+        const fetchedProjects = projSnap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<PublishedProject, 'id'>),
+        }));
+        const fetchedDisciplines = discSnap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<CustomDiscipline, 'id'>),
+        }));
+        setRecentProjects(fetchedProjects);
+        setCustomDisciplines(fetchedDisciplines);
+        setCachedProjects(fetchedProjects);
+        setCachedDisciplines(fetchedDisciplines);
+      } catch (error) {
+        try {
+          handleFirestoreError(error, OperationType.LIST, 'projects');
+        } catch (err) {
+          if (active) {
+            setFatalError(err instanceof Error ? err : new Error(String(err)));
+          }
+        }
+      }
+    };
+
+    void loadRecent();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div>
@@ -106,30 +181,62 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         <CapabilitiesLoop3D onNavigate={onNavigate} />
       </section>
 
-      {/* Work Showcase (Empty State) */}
+      {/* Work Showcase (Dynamic Firestore Projects or Empty State) */}
       <section className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-[1360px] px-6 py-16 md:px-10 md:py-20">
-          <div className="flex flex-col gap-6 rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-8 md:flex-row md:items-center md:justify-between md:p-10">
-            <div className="max-w-xl">
-              <p className="text-xs font-semibold text-emerald-700">Work Showcase</p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0F172A] md:text-3xl">
-                No projects published yet.
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Our work gallery is intentionally kept empty. Submit a project brief or message a
-                developer directly to discuss custom builds.
-              </p>
+          {recentProjects.length === 0 ? (
+            <div className="flex flex-col gap-6 rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-8 md:flex-row md:items-center md:justify-between md:p-10">
+              <div className="max-w-xl">
+                <p className="text-xs font-semibold text-emerald-700">Work Showcase</p>
+                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#0F172A] md:text-3xl">
+                  No projects published yet.
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Our work gallery is intentionally kept empty. Submit a project brief or message a
+                  developer directly to discuss custom builds.
+                </p>
+              </div>
+              <div className="shrink-0">
+                <FluidLink
+                  href="/work"
+                  onClick={() => onNavigate('/work')}
+                  className="text-sm font-medium"
+                >
+                  Open Work Page
+                </FluidLink>
+              </div>
             </div>
-            <div className="shrink-0">
-              <FluidLink
-                href="/work"
-                onClick={() => onNavigate('/work')}
-                className="text-sm font-medium"
-              >
-                Open Work Page
-              </FluidLink>
+          ) : (
+            <div>
+              <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-emerald-700">Work Showcase</p>
+                  <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F172A] md:text-4xl">
+                    Recent studio launches.
+                  </h2>
+                </div>
+                <FluidLink
+                  href="/work"
+                  onClick={() => onNavigate('/work')}
+                  className="text-sm font-medium"
+                >
+                  View All Work
+                </FluidLink>
+              </div>
+
+              <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {recentProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    customDisciplines={customDisciplines}
+                    onOpenProject={onOpenProject}
+                    cardBgClass="bg-white"
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 

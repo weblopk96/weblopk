@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDisciplineSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 48 && slug.matches('^[a-z0-9][a-z0-9\\-]*$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'weblopk96@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidHttpUrl(val) {
+      return val is string
+        && val.size() >= 8
+        && val.size() <= 500
+        && val.matches('^https?://.+');
+    }
+
+    function isValidOptionalHttpUrl(val) {
+      return val is string
+        && val.size() <= 500
+        && (val == '' || val.matches('^https?://.+'));
+    }
+
+    function isValidExtraLinks(links) {
+      return links is list
+        && links.size() <= 20
+        && (
+          links.size() == 0 || (
+            links[0] is map
+            && links[0].keys().hasAll(['label', 'url'])
+            && links[0].keys().hasOnly(['label', 'url'])
+            && links[0].label is string
+            && links[0].label.size() >= 1
+            && links[0].label.size() <= 60
+            && isValidHttpUrl(links[0].url)
+          )
+        );
+    }
+
+    function isValidAdminCredentials(data) {
+      return data.keys().hasAll(['username', 'passwordHash', 'salt', 'ownerUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['username', 'passwordHash', 'salt', 'ownerUid', 'createdAt', 'updatedAt'])
+        && data.username is string
+        && data.username.size() >= 3
+        && data.username.size() <= 64
+        && data.username.matches('^[a-zA-Z0-9_.\\-@]+$')
+        && data.passwordHash is string
+        && data.passwordHash.size() >= 64
+        && data.passwordHash.size() <= 128
+        && data.passwordHash.matches('^[a-f0-9]+$')
+        && data.salt is string
+        && data.salt.size() >= 32
+        && data.salt.size() <= 64
+        && data.salt.matches('^[a-f0-9]+$')
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomDiscipline(data) {
+      return data.keys().hasAll(['label', 'colorKey', 'ownerUid', 'createdAt'])
+        && data.keys().hasOnly(['label', 'colorKey', 'ownerUid', 'createdAt'])
+        && data.label is string
+        && data.label.size() >= 2
+        && data.label.size() <= 48
+        && data.label.matches('^[a-zA-Z0-9][a-zA-Z0-9 &+./_\\-]*$')
+        && data.colorKey is string
+        && data.colorKey in ['blue', 'emerald', 'amber', 'violet', 'rose', 'cyan']
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title',
+          'description',
+          'projectUrl',
+          'imageUrl',
+          'discipline',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'description',
+          'projectUrl',
+          'imageUrl',
+          'otherLinkLabel',
+          'otherLinkUrl',
+          'extraLinks',
+          'discipline',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 120
+        && data.description is string
+        && data.description.size() >= 10
+        && data.description.size() <= 2000
+        && isValidHttpUrl(data.projectUrl)
+        && isValidHttpUrl(data.imageUrl)
+        && (!('otherLinkLabel' in data) || (data.otherLinkLabel is string && data.otherLinkLabel.size() <= 60))
+        && (!('otherLinkUrl' in data) || isValidOptionalHttpUrl(data.otherLinkUrl))
+        && (!('extraLinks' in data) || isValidExtraLinks(data.extraLinks))
+        && isValidDisciplineSlug(data.discipline)
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Singleton admin credential document ('default') strictly isolated to verified studio admin
+    match /admin_credentials/{credId} {
+      allow get: if isAdmin() && isValidId(credId) && credId == 'default';
+      allow list: if false;
+
+      allow create: if isAdmin()
+        && isValidId(credId)
+        && credId == 'default'
+        && isValidAdminCredentials(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(credId)
+        && credId == 'default'
+        && isValidAdminCredentials(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['username', 'passwordHash', 'salt', 'updatedAt'])
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Custom engineering disciplines: public read, admin-only create/delete
+    match /disciplines/{disciplineId} {
+      allow get: if isValidDisciplineSlug(disciplineId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidDisciplineSlug(disciplineId)
+        && isValidCustomDiscipline(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidDisciplineSlug(disciplineId);
+    }
+
+    // Published Work showcase projects: public read, strict admin-only mutations
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'description',
+          'projectUrl',
+          'imageUrl',
+          'otherLinkLabel',
+          'otherLinkUrl',
+          'extraLinks',
+          'discipline',
+          'updatedAt'
+        ])
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+  }
+}

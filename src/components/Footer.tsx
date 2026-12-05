@@ -1,5 +1,11 @@
 import React from 'react';
-import { PageRoute, DisciplineId, CONTACT_EMAIL } from '../data/agencyData';
+import { Code2, ExternalLink } from 'lucide-react';
+import {
+  CONTACT_EMAIL,
+  DisciplineId,
+  GITHUB_SOURCE_URL,
+  PageRoute,
+} from '../data/agencyData';
 import { FluidLink } from './FluidLink';
 import { LiquidButton } from './LiquidButton';
 
@@ -144,6 +150,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <p className="pt-2 text-xs text-slate-500">
                 Remote-first engineering studio serving clients in 32 countries.
               </p>
+              <div className="pt-3">
+                <a
+                  href={GITHUB_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-sky-400 hover:text-white transition-colors"
+                >
+                  <Code2 size={14} className="text-sky-300 shrink-0" aria-hidden="true" />
+                  <span>Website Source Code</span>
+                  <ExternalLink size={12} className="text-slate-400 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -166,6 +184,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             >
               Sitemap
             </button>
+            <span aria-hidden="true" className="text-slate-700">·</span>
+            <a
+              href={GITHUB_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-300 underline underline-offset-4 hover:text-white transition-colors"
+            >
+              GitHub Source Code
+            </a>
             <span aria-hidden="true" className="text-slate-700">·</span>
             <p>Web Engineering · Android · Python Automation · Technical SEO · Godot Games</p>
           </div>

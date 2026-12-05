@@ -1,9 +1,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { PageRoute } from '../data/agencyData';
 
 interface PageTransitionProps {
-  routeKey: PageRoute;
+  routeKey: string;
   children: React.ReactNode;
 }
 

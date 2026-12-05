@@ -14,9 +14,11 @@ export type PageRoute =
   | '/contact'
   | '/start-project'
   | '/policy'
-  | '/sitemap';
+  | '/sitemap'
+  | '/admin';
 
 export type DisciplineId = 'websites' | 'android' | 'python' | 'seo' | 'godot';
+export type DisciplineColorKey = 'blue' | 'emerald' | 'amber' | 'violet' | 'rose' | 'cyan';
 
 export interface DisciplinePalette {
   accentHex: string;
@@ -82,6 +84,51 @@ export const DISCIPLINE_COLORS: Record<DisciplineId, DisciplinePalette> = {
   },
 };
 
+export const CUSTOM_COLOR_PALETTES: Record<
+  DisciplineColorKey,
+  DisciplinePalette & { label: string }
+> = {
+  blue: {
+    label: 'Blue',
+    ...DISCIPLINE_COLORS.websites,
+  },
+  emerald: {
+    label: 'Emerald',
+    ...DISCIPLINE_COLORS.android,
+  },
+  amber: {
+    label: 'Amber',
+    ...DISCIPLINE_COLORS.python,
+  },
+  violet: {
+    label: 'Violet',
+    ...DISCIPLINE_COLORS.seo,
+  },
+  rose: {
+    label: 'Rose',
+    ...DISCIPLINE_COLORS.godot,
+  },
+  cyan: {
+    label: 'Cyan',
+    accentHex: '#0891B2',
+    secondaryHex: '#0284C7',
+    textClass: 'text-cyan-700',
+    bgSoftClass: 'bg-cyan-50',
+    borderClass: 'border-cyan-200',
+    hoverBorderClass: 'hover:border-cyan-600',
+    activeBgClass: 'bg-cyan-600 text-white border-cyan-600',
+    gradientBarClass: 'from-cyan-600 to-sky-600',
+  },
+};
+
+export interface CustomDiscipline {
+  id: string;
+  label: string;
+  colorKey: DisciplineColorKey;
+  ownerUid: string;
+  createdAt?: unknown;
+}
+
 export interface ServiceDiscipline {
   id: DisciplineId;
   index: string;
@@ -104,7 +151,61 @@ export interface GlobalRegion {
   focus: string;
 }
 
+export interface ProjectExtraLink {
+  label: string;
+  url: string;
+}
+
+export interface PublishedProject {
+  id: string;
+  title: string;
+  description: string;
+  projectUrl: string;
+  imageUrl: string;
+  otherLinkLabel?: string;
+  otherLinkUrl?: string;
+  extraLinks?: ProjectExtraLink[];
+  discipline: string;
+  ownerUid: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export function resolveProjectExtraLinks(project: PublishedProject): ProjectExtraLink[] {
+  if (Array.isArray(project.extraLinks) && project.extraLinks.length > 0) {
+    return project.extraLinks.filter(
+      (item) =>
+        item &&
+        typeof item.label === 'string' &&
+        typeof item.url === 'string' &&
+        item.url.trim().length > 0
+    );
+  }
+  if (project.otherLinkUrl && project.otherLinkUrl.trim().length > 0) {
+    return [
+      {
+        label: (project.otherLinkLabel || '').trim() || 'More Info',
+        url: project.otherLinkUrl.trim(),
+      },
+    ];
+  }
+  return [];
+}
+
+export function toDisciplineSlug(label: string): string {
+  const clean = label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+    .replace(/-+$/g, '');
+  if (clean.length >= 2) return clean;
+  return clean ? `d-${clean}` : '';
+}
+
 export const CONTACT_EMAIL = 'weblopk96@gmail.com';
+export const GITHUB_SOURCE_URL = 'https://github.com/weblopk96/weblopk';
 export const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xoewqvro';
 
 export const LOADING_IMAGE = {
@@ -144,6 +245,10 @@ export const PAGE_HERO_IMAGES: Record<PageRoute, { src: string; alt: string }> =
   '/sitemap': {
     src: heroStartProjectWebp,
     alt: 'Architectural table mapping out the weblopk software house site structure and routes',
+  },
+  '/admin': {
+    src: heroContactWebp,
+    alt: 'Studio administrator workstation for managing published client projects and settings',
   },
 };
 
@@ -284,3 +389,36 @@ export const GLOBAL_REGIONS: GlobalRegion[] = [
     focus: 'Godot 2D/3D titles, low-latency web tools, data scraping pipelines',
   },
 ];
+
+export function resolveDisciplineDisplay(
+  disciplineId: string,
+  customDisciplines: CustomDiscipline[]
+): { label: string; palette: DisciplinePalette } {
+  const core = SERVICES.find((s) => s.id === disciplineId);
+  if (core) {
+    return {
+      label: core.shortTitle,
+      palette: DISCIPLINE_COLORS[core.id],
+    };
+  }
+
+  const custom = customDisciplines.find((d) => d.id === disciplineId);
+  if (custom) {
+    return {
+      label: custom.label,
+      palette: CUSTOM_COLOR_PALETTES[custom.colorKey] || CUSTOM_COLOR_PALETTES.blue,
+    };
+  }
+
+  const fallbackLabel = disciplineId
+    .split('-')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+
+  return {
+    label: fallbackLabel || 'Custom',
+    palette: CUSTOM_COLOR_PALETTES.blue,
+  };
+}
+

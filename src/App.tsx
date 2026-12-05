@@ -19,6 +19,9 @@ import { ContactPage } from './pages/ContactPage';
 import { StartProjectPage } from './pages/StartProjectPage';
 import { PolicyPage } from './pages/PolicyPage';
 import { SitemapPage } from './pages/SitemapPage';
+import { AdminPage } from './pages/AdminPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const VALID_ROUTES: PageRoute[] = [
   '/',
@@ -29,24 +32,48 @@ const VALID_ROUTES: PageRoute[] = [
   '/start-project',
   '/policy',
   '/sitemap',
+  '/admin',
 ];
 
-function resolveRoute(pathname: string): PageRoute {
+function resolvePathState(pathname: string): {
+  route: PageRoute;
+  projectId: string | null;
+} {
   const clean = pathname.replace(/\/+$/, '') || '/';
-  return VALID_ROUTES.includes(clean as PageRoute) ? (clean as PageRoute) : '/';
+  if (clean.startsWith('/work/')) {
+    const rawId = clean.slice('/work/'.length);
+    try {
+      const decoded = decodeURIComponent(rawId);
+      if (/^[a-zA-Z0-9_\-]{1,128}$/.test(decoded)) {
+        return { route: '/work', projectId: decoded };
+      }
+    } catch {
+      // Ignore malformed URI components and fall back to /work
+    }
+    return { route: '/work', projectId: null };
+  }
+  return {
+    route: VALID_ROUTES.includes(clean as PageRoute) ? (clean as PageRoute) : '/',
+    projectId: null,
+  };
 }
 
 export default function App() {
   const [preloaderDone, setPreloaderDone] = useState(false);
-  const [route, setRoute] = useState<PageRoute>(() =>
-    typeof window !== 'undefined' ? resolveRoute(window.location.pathname) : '/'
-  );
+  const initial =
+    typeof window !== 'undefined'
+      ? resolvePathState(window.location.pathname)
+      : { route: '/' as PageRoute, projectId: null };
+  const [route, setRoute] = useState<PageRoute>(initial.route);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(initial.projectId);
   const [activeDiscipline, setActiveDiscipline] = useState<DisciplineId>('websites');
   const [projectDiscipline, setProjectDiscipline] = useState<DisciplineId | undefined>(undefined);
 
   useEffect(() => {
     const onPopState = () => {
-      setRoute(resolveRoute(window.location.pathname));
+      const next = resolvePathState(window.location.pathname);
+      setRoute(next.route);
+      setSelectedProjectId(next.projectId);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -65,9 +92,22 @@ export default function App() {
       window.history.pushState({}, '', nextRoute);
     }
 
+    setSelectedProjectId(null);
     setRoute(nextRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const openProject = useCallback((projectId: string) => {
+    const nextPath = `/work/${encodeURIComponent(projectId)}`;
+    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setRoute('/work');
+    setSelectedProjectId(projectId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const transitionKey = selectedProjectId ? `/work/${selectedProjectId}` : route;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -81,27 +121,41 @@ export default function App() {
         <Navbar currentRoute={route} onNavigate={(r) => navigate(r)} />
 
         <main className="flex-1">
-          <PageTransition routeKey={route}>
-            {route === '/' && <HomePage onNavigate={navigate} />}
-            {route === '/services' && (
-              <ServicesPage
-                activeDiscipline={activeDiscipline}
-                onSelectDiscipline={setActiveDiscipline}
-                onNavigate={navigate}
-              />
-            )}
-            {route === '/work' && <WorkPage onNavigate={navigate} />}
-            {route === '/about' && <AboutPage onNavigate={(r) => navigate(r)} />}
-            {route === '/contact' && <ContactPage onNavigate={(r) => navigate(r)} />}
-            {route === '/start-project' && (
-              <StartProjectPage
-                preselectedDiscipline={projectDiscipline}
-                onNavigate={(r) => navigate(r)}
-              />
-            )}
-            {route === '/policy' && <PolicyPage onNavigate={(r) => navigate(r)} />}
-            {route === '/sitemap' && <SitemapPage onNavigate={navigate} />}
-          </PageTransition>
+          <ErrorBoundary>
+            <PageTransition routeKey={transitionKey}>
+              {route === '/' && (
+                <HomePage onNavigate={navigate} onOpenProject={openProject} />
+              )}
+              {route === '/services' && (
+                <ServicesPage
+                  activeDiscipline={activeDiscipline}
+                  onSelectDiscipline={setActiveDiscipline}
+                  onNavigate={navigate}
+                />
+              )}
+              {route === '/work' &&
+                (selectedProjectId ? (
+                  <ProjectDetailPage
+                    projectId={selectedProjectId}
+                    onBack={() => navigate('/work')}
+                    onNavigate={navigate}
+                  />
+                ) : (
+                  <WorkPage onNavigate={navigate} onOpenProject={openProject} />
+                ))}
+              {route === '/about' && <AboutPage onNavigate={(r) => navigate(r)} />}
+              {route === '/contact' && <ContactPage onNavigate={(r) => navigate(r)} />}
+              {route === '/start-project' && (
+                <StartProjectPage
+                  preselectedDiscipline={projectDiscipline}
+                  onNavigate={(r) => navigate(r)}
+                />
+              )}
+              {route === '/policy' && <PolicyPage onNavigate={(r) => navigate(r)} />}
+              {route === '/sitemap' && <SitemapPage onNavigate={navigate} />}
+              {route === '/admin' && <AdminPage onNavigate={navigate} />}
+            </PageTransition>
+          </ErrorBoundary>
         </main>
 
         <Footer onNavigate={navigate} />

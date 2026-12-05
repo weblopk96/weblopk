@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "AdminCredentials": {
+      "title": "AdminCredentials",
+      "description": "Hashed studio administrator login credentials stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "Admin login username set during first-time login.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_.\\-@]+$"
+        },
+        "passwordHash": {
+          "type": "string",
+          "description": "Hex-encoded PBKDF2-SHA256 derived password digest.",
+          "minLength": 64,
+          "maxLength": 128,
+          "pattern": "^[a-f0-9]+$"
+        },
+        "salt": {
+          "type": "string",
+          "description": "Hex-encoded random cryptographic salt.",
+          "minLength": 32,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Verified Firebase Auth UID of the studio admin owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["username", "passwordHash", "salt", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "CustomDiscipline": {
+      "title": "CustomDiscipline",
+      "description": "Custom engineering discipline added by the studio admin for categorizing projects.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Display label for the engineering discipline.",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9 &+./_\\-]*$"
+        },
+        "colorKey": {
+          "type": "string",
+          "description": "Palette accent key for badges and card headers.",
+          "enum": ["blue", "emerald", "amber", "violet", "rose", "cyan"]
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Verified Firebase Auth UID of the studio admin who created the discipline.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["label", "colorKey", "ownerUid", "createdAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Published software project displayed on the Work page and managed via the Admin dashboard.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Project title.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Project overview, architecture notes, and engineering outcomes.",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "projectUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Primary live URL for the project.",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Cover image HTTPS URL for the project card (including ImgBB URLs).",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "otherLinkLabel": {
+          "type": "string",
+          "description": "Optional legacy label for first secondary link.",
+          "maxLength": 60
+        },
+        "otherLinkUrl": {
+          "type": "string",
+          "description": "Optional legacy URL for first secondary link.",
+          "maxLength": 500,
+          "pattern": "^(|https?://.+)$"
+        },
+        "extraLinks": {
+          "type": "array",
+          "description": "Bounded list (up to 20) of additional labeled HTTPS links for the project."
+        },
+        "discipline": {
+          "type": "string",
+          "description": "Engineering discipline slug (built-in or custom).",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9][a-z0-9\\-]*$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Verified Firebase Auth UID of the admin who published the project.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "projectUrl",
+        "imageUrl",
+        "discipline",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admin_credentials/{credId}": {
+      "schema": { "$ref": "#/entities/AdminCredentials" },
+      "description": "Singleton admin credential record ('default') hashed via PBKDF2-SHA256."
+    },
+    "/disciplines/{disciplineId}": {
+      "schema": { "$ref": "#/entities/CustomDiscipline" },
+      "description": "Custom engineering disciplines created by the studio admin for Work categorization."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects managed by the studio admin and rendered publicly on /work."
+    }
+  }
+}
