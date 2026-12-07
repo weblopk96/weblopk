@@ -58,6 +58,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </FluidLink>
               </li>
               <li>
+                <FluidLink darkSurface href="/blog" onClick={() => onNavigate('/blog')}>
+                  Blog
+                </FluidLink>
+              </li>
+              <li>
                 <FluidLink darkSurface href="/about" onClick={() => onNavigate('/about')}>
                   About
                 </FluidLink>

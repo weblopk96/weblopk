@@ -161,6 +161,142 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Technical engineering blog articles published by weblopk studio across software disciplines.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-safe unique slug for the article.",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9][a-z0-9\\-]*$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Article headline.",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Technical sub-headline.",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "summary": {
+          "type": "string",
+          "description": "Executive summary and abstract.",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "disciplineId": {
+          "type": "string",
+          "description": "Discipline category identifier.",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9][a-z0-9\\-]*$"
+        },
+        "disciplineLabel": {
+          "type": "string",
+          "description": "Display label of discipline.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Hero cover image HTTPS URL.",
+          "minLength": 8,
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "readingTimeMinutes": {
+          "type": "integer",
+          "description": "Estimated reading time in minutes.",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "wordCount": {
+          "type": "integer",
+          "description": "Verified article word count (minimum 2000 words).",
+          "minimum": 2000,
+          "maximum": 20000
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Verified Firebase Auth UID of the publishing admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "subtitle",
+        "summary",
+        "disciplineId",
+        "disciplineLabel",
+        "coverImageUrl",
+        "readingTimeMinutes",
+        "wordCount",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Live architecture consultation chat session between visitor and weblopk studio developer.",
+      "type": "object",
+      "properties": {
+        "visitorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "visitorEmail": { "type": "string", "maxLength": 120 },
+        "visitorPhone": { "type": "string", "maxLength": 40 },
+        "lastMessage": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visitorName", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual text message or ImgBB image within a live chat session.",
+      "type": "object",
+      "properties": {
+        "sender": { "type": "string", "enum": ["visitor", "developer"] },
+        "text": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "format": "uri", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sender", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "@mention notification for visitors and developers displayed in sidebars.",
+      "type": "object",
+      "properties": {
+        "recipientKey": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "messageText": { "type": "string", "maxLength": 500 },
+        "chatId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientKey", "senderName", "messageText", "chatId", "isRead", "createdAt"]
     }
   },
   "firestore": {
@@ -175,6 +311,22 @@
     "/projects/{projectId}": {
       "schema": { "$ref": "#/entities/Project" },
       "description": "Portfolio projects managed by the studio admin and rendered publicly on /work."
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Technical engineering articles published by the studio and rendered publicly on /blog."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "Live text chat sessions between visitors and studio developers."
+    },
+    "/chats/{chatId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a live chat session."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "@mention notifications for live chat."
     }
   }
 }

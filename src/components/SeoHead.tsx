@@ -30,6 +30,18 @@ const ROUTE_META: Record<PageRoute, RouteMeta> = {
       'View the weblopk work archive and start a project or message a developer directly for web, Android, Python, SEO, or Godot builds.',
     breadcrumbName: 'Work',
   },
+  '/blog': {
+    title: 'Engineering Journal & Technical Literature — 2000+ Word Deep Dives | weblopk',
+    description:
+      'Read in-depth software engineering publications, system architecture blueprints, and production postmortems across websites, Android, Python automation, SEO, and Godot games.',
+    breadcrumbName: 'Blog',
+  },
+  '/chat': {
+    title: 'Live Architecture Chat — Direct Developer Consultation | weblopk',
+    description:
+      'Chat live with a senior weblopk software engineer. Discuss architecture specifications, share reference links, and upload images.',
+    breadcrumbName: 'Live Chat',
+  },
   '/about': {
     title: 'About weblopk — Worldwide Engineering Studio & Delivery',
     description:

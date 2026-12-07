@@ -144,6 +144,69 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+          'slug',
+          'title',
+          'subtitle',
+          'summary',
+          'disciplineId',
+          'disciplineLabel',
+          'coverImageUrl',
+          'readingTimeMinutes',
+          'wordCount',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug',
+          'title',
+          'subtitle',
+          'summary',
+          'disciplineId',
+          'disciplineLabel',
+          'coverImageUrl',
+          'readingTimeMinutes',
+          'wordCount',
+          'tags',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.slug is string
+        && data.slug.size() >= 2
+        && data.slug.size() <= 128
+        && data.slug.matches('^[a-z0-9][a-z0-9\\-]*$')
+        && data.title is string
+        && data.title.size() >= 5
+        && data.title.size() <= 200
+        && data.subtitle is string
+        && data.subtitle.size() >= 5
+        && data.subtitle.size() <= 300
+        && data.summary is string
+        && data.summary.size() >= 10
+        && data.summary.size() <= 1000
+        && isValidDisciplineSlug(data.disciplineId)
+        && data.disciplineLabel is string
+        && data.disciplineLabel.size() >= 2
+        && data.disciplineLabel.size() <= 60
+        && isValidHttpUrl(data.coverImageUrl)
+        && data.readingTimeMinutes is int
+        && data.readingTimeMinutes >= 1
+        && data.readingTimeMinutes <= 60
+        && data.wordCount is int
+        && data.wordCount >= 2000
+        && data.wordCount <= 20000
+        && (!('tags' in data) || (data.tags is list && data.tags.size() <= 10))
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Singleton admin credential document ('default') strictly isolated to verified studio admin
     match /admin_credentials/{credId} {
       allow get: if isAdmin() && isValidId(credId) && credId == 'default';
@@ -212,6 +275,72 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // Published Blog articles: public read, strict admin-only mutations
+    match /blogs/{blogId} {
+      allow get: if isValidId(blogId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(blogId)
+        && isValidBlogPost(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(blogId)
+        && isValidBlogPost(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(blogId);
+    }
+
+    // Live chat sessions and messages: public create/read, admin read/write
+    function isValidChatSession(data) {
+      return data.keys().hasAll(['visitorName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['visitorName', 'visitorEmail', 'visitorPhone', 'lastMessage', 'createdAt', 'updatedAt'])
+        && data.visitorName is string
+        && data.visitorName.size() >= 1
+        && data.visitorName.size() <= 80
+        && (!('visitorEmail' in data) || (data.visitorEmail is string && data.visitorEmail.size() <= 120))
+        && (!('visitorPhone' in data) || (data.visitorPhone is string && data.visitorPhone.size() <= 40))
+        && (!('lastMessage' in data) || (data.lastMessage is string && data.lastMessage.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['sender', 'createdAt'])
+        && data.keys().hasOnly(['sender', 'text', 'imageUrl', 'createdAt'])
+        && data.sender is string
+        && data.sender in ['visitor', 'developer']
+        && (!('text' in data) || (data.text is string && data.text.size() <= 2000))
+        && (!('imageUrl' in data) || isValidOptionalHttpUrl(data.imageUrl))
+        && data.createdAt is timestamp;
+    }
+
+    match /chats/{chatId} {
+      allow get, list: if true;
+      allow create: if isValidId(chatId)
+        && isValidChatSession(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(chatId)
+        && isValidChatSession(incoming())
+        && incoming().createdAt == resource.data.createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+
+      match /messages/{msgId} {
+        allow get, list: if true;
+        allow create: if isValidId(msgId)
+          && isValidChatMessage(incoming())
+          && incoming().createdAt == request.time;
+        allow update, delete: if isAdmin();
+      }
     }
   }
 }

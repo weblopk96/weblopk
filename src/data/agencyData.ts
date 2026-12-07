@@ -10,6 +10,8 @@ export type PageRoute =
   | '/'
   | '/services'
   | '/work'
+  | '/blog'
+  | '/chat'
   | '/about'
   | '/contact'
   | '/start-project'
@@ -225,6 +227,14 @@ export const PAGE_HERO_IMAGES: Record<PageRoute, { src: string; alt: string }> =
   '/work': {
     src: heroWorkWebp,
     alt: 'Contemporary architectural exhibition hall with diffused skylights and studio lighting',
+  },
+  '/blog': {
+    src: heroServicesWebp,
+    alt: 'Deep software engineering technical literature, architecture breakdowns, and systems design case studies',
+  },
+  '/chat': {
+    src: heroContactWebp,
+    alt: 'Direct developer consultation desk for live architecture conversations and messaging',
   },
   '/about': {
     src: heroAboutWebp,

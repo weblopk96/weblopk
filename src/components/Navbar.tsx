@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, MessageSquareCode, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { PageRoute } from '../data/agencyData';
 import { LiquidButton } from './LiquidButton';
@@ -10,10 +10,12 @@ interface NavbarProps {
   onNavigate: (route: PageRoute) => void;
 }
 
-const NAV_ITEMS: { label: string; route: PageRoute }[] = [
+const NAV_ITEMS: { label: string; route: PageRoute; icon?: React.ComponentType<{ size?: number; className?: string }> }[] = [
   { label: 'Home', route: '/' },
   { label: 'Services', route: '/services' },
   { label: 'Work', route: '/work' },
+  { label: 'Blog', route: '/blog' },
+  { label: 'Live Chat', route: '/chat', icon: MessageSquareCode },
   { label: 'About', route: '/about' },
   { label: 'Contact', route: '/contact' },
 ];
@@ -43,16 +45,36 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
 
         {/* Zone 2: 5 concise single-line nav links */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7 text-sm font-medium">
-          {NAV_ITEMS.map((item) => (
-            <FluidLink
-              key={item.route}
-              href={item.route}
-              active={currentRoute === item.route}
-              onClick={() => handleNav(item.route)}
-            >
-              {item.label}
-            </FluidLink>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isChat = item.route === '/chat';
+            if (isChat) {
+              return (
+                <button
+                  key={item.route}
+                  type="button"
+                  onClick={() => handleNav(item.route)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    currentRoute === '/chat'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'border border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100'
+                  }`}
+                >
+                  <MessageSquareCode size={14} className="text-blue-600 animate-pulse" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            }
+            return (
+              <FluidLink
+                key={item.route}
+                href={item.route}
+                active={currentRoute === item.route}
+                onClick={() => handleNav(item.route)}
+              >
+                {item.label}
+              </FluidLink>
+            );
+          })}
         </nav>
 
         {/* Zone 3: 1 primary liquid action button -> /start-project */}

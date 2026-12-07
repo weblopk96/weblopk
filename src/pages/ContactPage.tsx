@@ -66,6 +66,23 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
     setIsSubmitting(true);
     try {
+      const lastContactSubmit = localStorage.getItem('weblopk_last_contact_submit');
+      const now = Date.now();
+      if (lastContactSubmit) {
+        const elapsedSeconds = Math.floor((now - Number(lastContactSubmit)) / 1000);
+        if (elapsedSeconds < 60) {
+          const remaining = 60 - elapsedSeconds;
+          setIsSubmitting(false);
+          setModal({
+            open: true,
+            type: 'error',
+            title: 'Rate Limit Notice',
+            message: `Anti-spam protection active: You can only submit 1 message per minute. Please wait ${remaining} seconds before submitting again.`,
+          });
+          return;
+        }
+      }
+
       const response = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
         headers: {
@@ -83,6 +100,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
       });
 
       if (response.ok) {
+        localStorage.setItem('weblopk_last_contact_submit', String(Date.now()));
         const sentName = name.trim();
         const sentEmail = email.trim();
         const sentPhone = phone.trim();

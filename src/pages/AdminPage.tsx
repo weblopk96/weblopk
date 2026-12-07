@@ -21,11 +21,15 @@ import {
 } from 'firebase/firestore';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Eye,
   EyeOff,
   FolderPlus,
+  Globe,
+  HelpCircle,
   ImagePlus,
   KeyRound,
   Loader2,
@@ -95,6 +99,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [isUnauthorizedDomain, setIsUnauthorizedDomain] = useState(false);
+  const [showDomainHelp, setShowDomainHelp] = useState(false);
+  const [copiedDomain, setCopiedDomain] = useState(false);
 
   // Firestore stored admin username + salted PBKDF2 password hash
   const [credLoading, setCredLoading] = useState(false);
@@ -256,9 +263,34 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     }
   }, [isUnlocked, isVerifiedStudioAdmin, fetchProjects]);
 
+  const currentHostname = typeof window !== 'undefined' ? window.location.hostname : '';
+
+  const handleCopyDomain = async () => {
+    if (!currentHostname) return;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(currentHostname);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = currentHostname;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedDomain(true);
+      setTimeout(() => setCopiedDomain(false), 2500);
+    } catch {
+      // Fallback
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setAuthBusy(true);
     setAuthError('');
+    setIsUnauthorizedDomain(false);
     try {
       const res = await signInWithPopup(auth, googleProvider);
       if (res.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
@@ -266,10 +298,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           `Signed in as ${res.user.email}. Please sign in with ${ADMIN_EMAIL} to access the admin console.`
         );
       }
-    } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'Unable to complete Google verification.'
-      );
+    } catch (err: unknown) {
+      const firebaseErr = err as { code?: string; message?: string };
+      const code = firebaseErr?.code || '';
+      const message =
+        firebaseErr?.message || (err instanceof Error ? err.message : 'Unable to complete Google verification.');
+      if (code === 'auth/unauthorized-domain' || message.toLowerCase().includes('unauthorized-domain')) {
+        setIsUnauthorizedDomain(true);
+      }
+      setAuthError(message);
     } finally {
       setAuthBusy(false);
     }
@@ -741,7 +778,78 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             {authError && (
               <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
                 <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{authError}</span>
+                <span className="break-all">{authError}</span>
+              </div>
+            )}
+
+            {(isUnauthorizedDomain || showDomainHelp) && (
+              <div className="mt-5 overflow-hidden rounded-xl border border-amber-300 bg-amber-50/90 p-5 text-amber-950 shadow-xs">
+                <div className="flex items-start gap-3">
+                  <div className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-200/80 text-amber-900">
+                    <Globe size={18} aria-hidden="true" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-sm font-bold text-amber-950">
+                      Firebase Domain Whitelist Required
+                    </h4>
+                    <p className="mt-1 text-xs leading-relaxed text-amber-900/90">
+                      Firebase Authentication blocks Google popup sign-in unless this preview host is registered in your project&apos;s <strong>Authorized domains</strong> list.
+                    </p>
+
+                    {/* Current domain pill with 1-click copy */}
+                    <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-amber-300/80 bg-white/95 px-3 py-2 font-mono text-xs">
+                      <span className="truncate text-slate-800 font-semibold select-all">
+                        {currentHostname || 'ais-dev-...run.app'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyDomain}
+                        className="inline-flex items-center gap-1.5 shrink-0 rounded-md bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 transition-colors cursor-pointer"
+                      >
+                        {copiedDomain ? (
+                          <>
+                            <Check size={13} aria-hidden="true" />
+                            <span>Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={13} aria-hidden="true" />
+                            <span>Copy Domain</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    {/* 3 Step instructions */}
+                    <div className="mt-3.5 space-y-2 text-xs text-amber-950/90">
+                      <div className="flex items-start gap-2">
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-300 text-[10px] font-bold text-amber-900">1</span>
+                        <span>Click <strong>Open Firebase Auth Settings</strong> below.</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-300 text-[10px] font-bold text-amber-900">2</span>
+                        <span>Under <strong>Authorized domains</strong>, click <strong>Add domain</strong> and paste your copied domain.</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-amber-300 text-[10px] font-bold text-amber-900">3</span>
+                        <span>Return here and click <strong>Verify Studio Account</strong> again.</span>
+                      </div>
+                    </div>
+
+                    {/* Direct Action Link */}
+                    <div className="mt-4 pt-3 border-t border-amber-200/80 flex flex-wrap items-center gap-2">
+                      <a
+                        href="https://console.firebase.google.com/project/gen-lang-client-0163627911/authentication/settings"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors cursor-pointer"
+                      >
+                        <span>Open Firebase Auth Settings</span>
+                        <ExternalLink size={13} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -762,6 +870,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   className="rounded-full border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:border-slate-500 cursor-pointer"
                 >
                   Sign Out ({firebaseUser.email})
+                </button>
+              )}
+
+              {!isUnauthorizedDomain && (
+                <button
+                  type="button"
+                  onClick={() => setShowDomainHelp((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 transition-colors ml-auto cursor-pointer"
+                >
+                  <HelpCircle size={14} aria-hidden="true" />
+                  <span>{showDomainHelp ? 'Hide domain guide' : 'Domain setup help'}</span>
                 </button>
               )}
             </div>

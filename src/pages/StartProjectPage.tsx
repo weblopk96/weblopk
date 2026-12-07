@@ -131,6 +131,23 @@ export const StartProjectPage: React.FC<StartProjectPageProps> = ({
 
     setIsSubmitting(true);
     try {
+      const lastProjectSubmit = localStorage.getItem('weblopk_last_project_submit');
+      const now = Date.now();
+      if (lastProjectSubmit) {
+        const elapsedSeconds = Math.floor((now - Number(lastProjectSubmit)) / 1000);
+        if (elapsedSeconds < 60) {
+          const remaining = 60 - elapsedSeconds;
+          setIsSubmitting(false);
+          setModal({
+            open: true,
+            type: 'error',
+            title: 'Rate Limit Notice',
+            message: `Anti-spam protection active: You can only submit 1 project brief per minute. Please wait ${remaining} seconds before submitting again.`,
+          });
+          return;
+        }
+      }
+
       const response = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
         headers: {
@@ -153,6 +170,7 @@ export const StartProjectPage: React.FC<StartProjectPageProps> = ({
       });
 
       if (response.ok) {
+        localStorage.setItem('weblopk_last_project_submit', String(Date.now()));
         const submittedProject = projectTitle.trim();
         const submittedName = name.trim();
         const submittedEmail = email.trim();

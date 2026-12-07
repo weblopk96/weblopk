@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowUpRight,
+  BookOpen,
   Compass,
   FolderGit2,
   Globe2,
@@ -90,6 +91,28 @@ const LEFT_BRANCHES: MindMapBranch[] = [
     leaves: [
       { label: 'Showcase Hero & Empty State', route: '/work' },
       { label: 'Request Custom Reference', route: '/contact' },
+    ],
+  },
+  {
+    id: 'blog',
+    title: 'Engineering Journal',
+    route: '/blog',
+    pathLabel: '/blog',
+    summary: '21 in-depth, 2,000+ word technical publications with multiple architecture diagrams.',
+    accentText: 'text-sky-700',
+    borderClass: 'border-sky-200',
+    stemBgClass: 'bg-sky-200',
+    dotBgClass: 'bg-sky-600',
+    barGradientClass: 'from-sky-600 to-blue-600',
+    glowClass: 'shadow-[0_20px_45px_-16px_rgba(2,132,199,0.28)] border-sky-400',
+    strokeColor: '#0284C7',
+    icon: BookOpen,
+    leaves: [
+      { label: 'Websites & Web Apps (5 Articles)', route: '/blog' },
+      { label: 'Android App Dev (4 Articles)', route: '/blog' },
+      { label: 'Python Automation (4 Articles)', route: '/blog' },
+      { label: 'Technical SEO (4 Articles)', route: '/blog' },
+      { label: 'Godot Game Dev (4 Articles)', route: '/blog' },
     ],
   },
   {

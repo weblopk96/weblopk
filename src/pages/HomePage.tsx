@@ -24,13 +24,16 @@ import { CapabilitiesLoop3D } from '../components/CapabilitiesLoop3D';
 import { LiquidButton } from '../components/LiquidButton';
 import { FluidLink } from '../components/FluidLink';
 import { ProjectCard } from '../components/ProjectCard';
+import { BlogCard } from '../components/BlogCard';
+import { ALL_BLOGS } from '../data/blogs';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute, discipline?: DisciplineId) => void;
   onOpenProject: (projectId: string) => void;
+  onOpenBlog?: (slug: string) => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenProject }) => {
+export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenProject, onOpenBlog }) => {
   const hero = PAGE_HERO_IMAGES['/'];
   const [recentProjects, setRecentProjects] = useState<PublishedProject[]>(() =>
     getCachedProjects().slice(0, 3)
@@ -237,6 +240,46 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenProject })
               </div>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Engineering Journal Spotlight Section */}
+      <section className="border-t border-slate-200/80 bg-white py-20 md:py-24">
+        <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-xs font-semibold text-blue-700">Engineering Journal</p>
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F172A] md:text-4xl">
+                Technical literature & architecture deep dives.
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">
+                Peer behind the scenes of our engineering practice. Every publication contains 2,000+ words of real systems architecture, benchmarks, and multi-image diagrams.
+              </p>
+            </div>
+            <FluidLink
+              href="/blog"
+              onClick={() => onNavigate('/blog')}
+              className="text-sm font-medium"
+            >
+              Explore All 21 Publications →
+            </FluidLink>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {ALL_BLOGS.slice(0, 3).map((post) => (
+              <BlogCard
+                key={post.slug}
+                post={post}
+                onOpen={(slug) => {
+                  if (onOpenBlog) {
+                    onOpenBlog(slug);
+                  } else {
+                    onNavigate('/blog');
+                  }
+                }}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
