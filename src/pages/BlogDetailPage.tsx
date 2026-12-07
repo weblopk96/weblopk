@@ -188,7 +188,7 @@ export const BlogDetailPage: React.FC<BlogDetailPageProps> = ({
 
             <LiquidButton
               variant="light"
-              onClick={() => onNavigate('/start-project', post.disciplineId as DisciplineId)}
+              onClick={() => onNavigate('/chat')}
             >
               Discuss Architecture
             </LiquidButton>
