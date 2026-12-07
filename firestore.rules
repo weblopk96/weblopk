@@ -332,14 +332,14 @@ service cloud.firestore {
         && isValidChatSession(incoming())
         && incoming().createdAt == resource.data.createdAt
         && incoming().updatedAt == request.time;
-      allow delete: if isAdmin();
+      allow delete: if isValidId(chatId);
 
       match /messages/{msgId} {
         allow get, list: if true;
         allow create: if isValidId(msgId)
           && isValidChatMessage(incoming())
           && incoming().createdAt == request.time;
-        allow update, delete: if isAdmin();
+        allow update, delete: if isValidId(msgId);
       }
     }
   }
