@@ -94,35 +94,50 @@
 Every route opens with a dedicated full-bleed background hero section, dynamic SEO meta tags, canonical tags, Open Graph cards, and footer access to policies and the visual mind map.
 
 ```mermaid
-mindmap
-  root((weblopk.com · /))
-    Services (/services)
-      01. Websites & Web Apps
-      02. Native Android
-      03. Python Automation
-      04. Technical SEO
-      05. Godot Games
-    Work (/work)
-      Clean Showcase State
-      Custom Brief Gateway
-    About (/about)
-      Global Timezone Desks
-      3D Delivery Cadence
-    Intake & Contact
-      Start a Project (/start-project)
-      Contact Developer (/contact)
-    Governance & SEO
-      Website Policies (/policy)
-      Interactive Mind Map (/sitemap)
-      XML Sitemap (/sitemap.xml)
-      Robots & Security (/robots.txt)
+flowchart TD
+  root(("weblopk.com /"))
+  root --> services["Services (/services)"]
+  root --> work["Work (/work)"]
+  root --> blog["Engineering Blog (/blog)"]
+  root --> chat["Live Architecture Chat (/chat)"]
+  root --> about["About (/about)"]
+  root --> intake["Intake & Contact"]
+  root --> gov["Governance & SEO"]
+
+  services --> s1["01. Websites & Web Apps"]
+  services --> s2["02. Native Android"]
+  services --> s3["03. Python Automation"]
+  services --> s4["04. Technical SEO"]
+  services --> s5["05. Godot Games"]
+
+  work --> w1["Published Builds Showcase"]
+  work --> w2["Full Project Case Studies"]
+
+  blog --> b1["21 Deep-Dive Articles"]
+  blog --> b2["Architecture Visuals & TOC"]
+
+  chat --> c1["Isolated User Sessions"]
+  chat --> c2["Link Previews & Safety Filter"]
+
+  about --> a1["Global Timezone Desks"]
+  about --> a2["3D Delivery Cadence"]
+
+  intake --> i1["Start a Project (/start-project)"]
+  intake --> i2["Contact Developer (/contact)"]
+
+  gov --> g1["Website Policies (/policy)"]
+  gov --> g2["Interactive Mind Map (/sitemap)"]
+  gov --> g3["XML Sitemap (/sitemap.xml)"]
+  gov --> g4["Robots & Security (/robots.txt)"]
 ```
 
 | Route | Purpose | Key Highlight |
 | :--- | :--- | :--- |
 | **`/`** | Home Landing Page | Full-bleed studio hero, borderless trust logo marquee, 3D orbital capabilities carousel |
 | **`/services`** | Engineering Capabilities | Interactive discipline deep-dive + 3D orbital service directory |
-| **`/work`** | Work Archive | Clean showcase kept intentionally empty with direct inquiry links |
+| **`/work`** | Work Archive | Published builds showcase + full project case study pages |
+| **`/blog`** | Engineering Journal | 21 long-form 2000+ word technical articles across 5 disciplines |
+| **`/chat`** | Live Architecture Chat | Real-time Firestore developer consultation, ImgBB uploads, link previews & safety filter |
 | **`/about`** | Global Studio & Cadence | Regional timezone selector + 3D orbital brief-to-production carousel |
 | **`/contact`** | Contact a Developer | Direct technical messaging form + clickable `weblopk96@gmail.com` email |
 | **`/start-project`** | Project Scope Builder | Discipline multi-select, budget, schedule & required WhatsApp/Phone intake |
